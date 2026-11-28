@@ -1,0 +1,13 @@
+
+===== 1. Recuperation du dernier dump (poste de restauration, compte admin stockage) =====
+Name    : admin/dumps/boutique_20261126_130443.dump.gpg
+Mode    : COMPLIANCE, expiring in 6 days
+
+===== 2. Empreinte et chiffrement =====
+boutique_20261126_130443.dump.gpg: OK
+
+===== 3. Dechiffrement avec la cle privee du coffre et restauration dans boutique_restauree =====
+gpg: encrypted with rsa3072 key, ID B557838BA1ED4745, created 2026-11-26
+gpg: AES256.CFB encrypted data
+clients|200  commandes|600  paiements|600
+RTO mesure (dump logique) : 7.3 s

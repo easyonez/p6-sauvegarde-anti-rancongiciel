@@ -1,0 +1,17 @@
+$ docker network ls --filter name=p6_
+p6_prod  bridge
+p6_stockage  bridge
+
+$ docker network inspect (membres de chaque reseau)
+p6_prod : p6-pg 
+p6_stockage : p6-pg p6-minio 
+
+$ depuis une machine du reseau prod seul : connexion a minio:9000
+injoignable (nom minio inconnu sur ce reseau)
+
+$ depuis p6-pg (prod + stockage) avec le compte de sauvegarde : ce compte est-il admin ?
+mc: <ERROR> Unable to get service info. Access Denied.
+
+$ identifiants : le compte root MinIO est-il present sur le serveur de production ?
+variables MINIO_ROOT_* dans p6-pg : 0
+PGBACKREST_REPO2_S3_KEY=pgbackrest

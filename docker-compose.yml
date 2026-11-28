@@ -1,0 +1,69 @@
+name: p6
+
+services:
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    container_name: p6-minio
+    command: server /data --console-address :9001 --certs-dir /certs
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      TZ: Europe/Paris
+    volumes:
+      - minio-data:/data
+      - ./pki/minio:/certs:ro
+    ports: ["127.0.0.1:9100:9000", "127.0.0.1:9101:9001"]
+    networks: [stockage]
+
+  pg: &pg
+    build: ./pg
+    container_name: p6-pg
+    environment: &pgenv
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Europe/Paris
+      PGTZ: Europe/Paris
+      PGBACKREST_REPO1_CIPHER_PASS: ${REPO1_CIPHER_PASS}
+      PGBACKREST_REPO2_CIPHER_PASS: ${REPO2_CIPHER_PASS}
+      PGBACKREST_REPO2_S3_KEY: ${S3_SAUVEGARDE_USER}
+      PGBACKREST_REPO2_S3_KEY_SECRET: ${S3_SAUVEGARDE_PASSWORD}
+      MC_HOST_s3: https://${S3_SAUVEGARDE_USER}:${S3_SAUVEGARDE_PASSWORD}@minio:9000
+      SSL_CERT_FILE: /etc/pgbackrest/ca.crt
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - archive_mode=on
+      - -c
+      - archive_command=pgbackrest --stanza=boutique archive-push %p
+      - -c
+      - archive_timeout=${ARCHIVE_TIMEOUT:-60}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - repo-local:/var/lib/pgbackrest
+      - ./pg/init:/docker-entrypoint-initdb.d:ro
+      - ./pki/ca.crt:/etc/pgbackrest/ca.crt:ro
+      - ./gpg/publique.asc:/etc/p6/publique.asc:ro
+    ports: ["127.0.0.1:5440:5432"]
+    networks: [prod, stockage]
+    depends_on: [minio]
+
+  pg-restau:
+    <<: *pg
+    container_name: p6-pg-restau
+    profiles: [restau]
+    command: postgres -c archive_mode=off
+    volumes:
+      - pgrestau:/var/lib/postgresql
+      - ./pki/ca.crt:/etc/pgbackrest/ca.crt:ro
+    ports: ["127.0.0.1:5441:5432"]
+
+networks:
+  prod:
+  stockage:
+
+volumes:
+  pgdata:
+  repo-local:
+  pgrestau:
+  minio-data:

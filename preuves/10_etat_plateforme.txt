@@ -1,0 +1,48 @@
+Releve du 2026-11-26 13:22:17 CET (+01:00)
+
+$ docker compose ps
+NAME       IMAGE                                      STATUS          PORTS
+p6-minio   pgsty/minio:RELEASE.2026-08-04T00-00-00Z   Up 18 minutes   127.0.0.1:9100->9000/tcp, 127.0.0.1:9101->9001/tcp
+p6-pg      p6-pg                                      Up 10 minutes   127.0.0.1:5440->5432/tcp
+
+$ ss -ltn (ports P6 en ecoute sur l hote)
+State  Recv-Q Send-Q  Local Address:Port  Peer Address:PortProcess
+LISTEN 0      4096        127.0.0.1:5440       0.0.0.0:*          
+LISTEN 0      4096        127.0.0.1:9100       0.0.0.0:*          
+LISTEN 0      4096        127.0.0.1:9101       0.0.0.0:*          
+
+$ mc version info admin/pgbackrest ; mc version info admin/dumps
+admin/pgbackrest versioning is enabled
+admin/dumps versioning is enabled
+
+$ mc retention info --default (2 buckets)
+Object locking 'COMPLIANCE' is configured for 7DAYS.
+Object locking 'COMPLIANCE' is configured for 7DAYS.
+
+$ mc admin user info admin pgbackrest
+AccessKey: pgbackrest
+Status: enabled
+PolicyName: p6-sauvegarde
+
+$ pgbackrest info (2 depots)
+        full backup: 20261126-125916F
+            repo2: backup set size: 4.7MB, backup size: 4.7MB
+        full backup: 20261126-130228F
+            repo2: backup set size: 4.7MB, backup size: 4.7MB
+        incr backup: 20261126-130228F_20261126-130444I
+            repo2: backup set size: 4.7MB, backup size: 274.9KB
+        full backup: 20261126-130911F
+            repo2: backup set size: 4.7MB, backup size: 4.7MB
+        full backup: 20261126-131153F
+            repo1: backup set size: 4.7MB, backup size: 4.7MB
+        full backup: 20261126-131206F
+            repo2: backup set size: 4.7MB, backup size: 4.7MB
+
+== Versions
+PostgreSQL : PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on x86_64-pc-linux-gnu
+pgBackRest : pgBackRest 2.60.1
+gpg        : gpg (GnuPG) 2.4.7
+MinIO      : minio version RELEASE.2026-08-04T00-00-00Z (commit-id=d88f46ccee345a9c2fabe2d221d9a9e56bc11aec) (image pgsty/minio:RELEASE.2026-08-04T00-00-00Z)
+mc         : mc version RELEASE.2026-11-12T00-00-00Z (commit-id=a37a9f054fba828a0bbbceb4e9ff247ccf09c28d) (image pgsty/mc:RELEASE.2026-11-12T00-00-00Z)
+Docker     : Docker version 29.1.3, build 29.1.3-0ubuntu3~22.04.2 ; Docker Compose version v2.39.4-desktop.1
+Images     : pgsty/minio@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372 ; pgsty/mc@sha256:b532278b7a3747dbab6fe45eebb40a653efa704e6758e24e9d9ec54fc96c1800

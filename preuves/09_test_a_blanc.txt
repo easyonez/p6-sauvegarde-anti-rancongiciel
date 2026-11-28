@@ -1,0 +1,174 @@
+Test a blanc du runbook v1.0 - 2026-11-26 13:08:16
+
+######## Sinistre prepare (scenario 1) : docker kill + effacement de PGDATA
+[0.1] $ ls .env pki/ca.crt
+      .env
+      pki/ca.crt
+      (0.0 s)
+[0.2] $ docker compose ps minio
+      NAME       IMAGE                                      COMMAND                  SERVICE   CREATED         STATUS         PORTS
+      p6-minio   pgsty/minio:RELEASE.2026-08-04T00-00-00Z   "/usr/bin/docker-ent…"   minio     4 minutes ago   Up 4 minutes   127.0.0.1:9100->9000/tcp, 127.0.0.1:9101->9001/tcp
+      (0.7 s)
+[0.3] $ docker compose run --rm --no-deps -u postgres pg pgbackrest --stanza=boutique info | grep -E 'status|full backup' | tail -3
+              full backup: 20261126-125916F
+              full backup: 20261126-130220F
+              full backup: 20261126-130228F
+      (1.5 s)
+
+######## Scenario 1 : depuis le depot local
+[1.1] $ date '+%F %T'
+      2026-11-26 13:08:20
+      (0.0 s)
+[1.2] $ docker compose rm -sf pg
+       Container p6-pg  Stopping
+       Container p6-pg  Stopped
+      Going to remove p6-pg
+       Container p6-pg  Removing
+       Container p6-pg  Removed
+      (0.5 s)
+[1.3] $ docker volume rm p6_pgdata
+      p6_pgdata
+      (0.1 s)
+[1.4] $ docker compose run --rm --no-deps -u postgres pg bash -c 'mkdir -p -m 700 "$PGDATA" && pgbackrest --stanza=boutique --repo=1 restore'
+       Volume p6_pgdata  Created
+      2026-11-26 13:08:22.293 P00   INFO: repo1: restore backup set 20261126-130220F_20261126-130443I, recovery will start at 2026-11-26 13:04:43
+      2026-11-26 13:08:33.722 P00   INFO: write updated /var/lib/postgresql/18/docker/postgresql.auto.conf
+      2026-11-26 13:08:33.963 P00   INFO: restore global/pg_control (performed last to ensure aborted restores cannot be started)
+      2026-11-26 13:08:33.967 P00   INFO: restore size = 39.2MB, file total = 1636
+      2026-11-26 13:08:33.968 P00   INFO: restore command end: completed successfully (11698ms)
+      (13.4 s)
+[1.5] $ docker compose up -d --no-deps pg
+       Container p6-pg  Creating
+       Container p6-pg  Created
+       Container p6-pg  Starting
+       Container p6-pg  Started
+      (3.4 s)
+[1.6] $ docker exec -u postgres p6-pg psql -d boutique -Atc "SELECT pg_is_in_recovery()"   (relance toutes les 5 s)
+      f   (5.7 s)
+[1.7] $ docker exec -u postgres p6-pg psql -d boutique -Atc "SELECT 'clients|'||(SELECT count(*) FROM ventes.clients)||'  commandes|'||(SELECT count(*) FROM ventes.commandes)||'  paiements|'||(SELECT count(*) FROM ventes.paiements)"
+      clients|200  commandes|600  paiements|600
+      (0.3 s)
+>>> RTO (decision -> verification finale) : 23.4 s
+[1.8] $ for r in 1 2; do docker exec -u postgres p6-pg pgbackrest --stanza=boutique --repo=$r --type=full backup; done | grep -E 'new backup label|command end'
+      2026-11-26 13:09:10.633 P00   INFO: new backup label = 20261126-130844F
+      2026-11-26 13:09:10.769 P00   INFO: backup command end: completed successfully (26421ms)
+      2026-11-26 13:09:10.927 P00   INFO: expire command end: completed successfully (158ms)
+      2026-11-26 13:09:27.433 P00   INFO: new backup label = 20261126-130911F
+      2026-11-26 13:09:27.598 P00   INFO: backup command end: completed successfully (16419ms)
+      2026-11-26 13:11:08.164 P00   INFO: expire command end: completed successfully (100566ms)
+      (144.2 s)
+
+######## Sinistre prepare (scenario 2) : kill, PGDATA + depot local effaces, tentative d'effacement MinIO
+mc: <ERROR> Failed to remove `s3/pgbackrest`. Access Denied.
+
+######## Scenario 2 : rancongiciel, depuis MinIO seul
+[2.1] $ date '+%F %T'
+      2026-11-26 13:11:12
+      (0.0 s)
+[2.2] $ docker compose rm -sf pg
+       Container p6-pg  Stopping
+       Container p6-pg  Stopped
+      Going to remove p6-pg
+       Container p6-pg  Removing
+       Container p6-pg  Removed
+      (0.7 s)
+[2.3] $ docker compose run --rm --no-deps -u postgres pg pgbackrest --stanza=boutique --repo=2 info | grep -E 'status|full backup' | tail -3
+              full backup: 20261126-125916F
+              full backup: 20261126-130228F
+              full backup: 20261126-130911F
+      (3.9 s)
+[2.4] $ docker volume rm p6_pgdata p6_repo-local
+      p6_pgdata
+      p6_repo-local
+      (0.1 s)
+[2.5] $ docker compose run --rm --no-deps -u postgres pg bash -c 'mkdir -p -m 700 "$PGDATA" && pgbackrest --stanza=boutique --repo=2 restore'
+       Volume p6_pgdata  Created
+      2026-11-26 13:11:18.470 P00   INFO: repo2: restore backup set 20261126-130911F, recovery will start at 2026-11-26 13:09:11
+      2026-11-26 13:11:42.853 P00   INFO: write updated /var/lib/postgresql/18/docker/postgresql.auto.conf
+      2026-11-26 13:11:43.150 P00   INFO: restore global/pg_control (performed last to ensure aborted restores cannot be started)
+      2026-11-26 13:11:43.162 P00   INFO: restore size = 39.2MB, file total = 1636
+      2026-11-26 13:11:43.163 P00   INFO: restore command end: completed successfully (24758ms)
+      (27.1 s)
+[2.6] $ docker compose up -d --no-deps pg
+       Container p6-pg  Creating
+       Container p6-pg  Created
+       Container p6-pg  Starting
+       Container p6-pg  Started
+      (1.6 s)
+[2.7] $ docker exec -u postgres p6-pg psql -d boutique -Atc "SELECT pg_is_in_recovery()"   (relance toutes les 5 s)
+      f   (7.5 s)
+[2.8] $ docker exec -u postgres p6-pg psql -d boutique -Atc "SELECT 'clients|'||(SELECT count(*) FROM ventes.clients)||'  commandes|'||(SELECT count(*) FROM ventes.commandes)||'  paiements|'||(SELECT count(*) FROM ventes.paiements)"
+      clients|200  commandes|600  paiements|600
+      (0.3 s)
+>>> RTO (decision -> verification finale) : 41.2 s
+[2.9] $ docker exec -u postgres p6-pg pgbackrest --stanza=boutique stanza-create
+      2026-11-26 13:11:53.516 P00   INFO: stanza-create for stanza 'boutique' on repo1
+      2026-11-26 13:11:53.635 P00   INFO: stanza-create for stanza 'boutique' on repo2
+      2026-11-26 13:11:53.671 P00   INFO: stanza 'boutique' already exists on repo2 and is valid
+      2026-11-26 13:11:53.671 P00   INFO: stanza-create command end: completed successfully (195ms)
+      (0.4 s)
+[2.10] $ for r in 1 2; do docker exec -u postgres p6-pg pgbackrest --stanza=boutique --repo=$r --type=full backup; done | grep -E 'new backup label|command end'
+      2026-11-26 13:12:06.340 P00   INFO: new backup label = 20261126-131153F
+      2026-11-26 13:12:06.468 P00   INFO: backup command end: completed successfully (12533ms)
+      2026-11-26 13:12:06.470 P00   INFO: expire command end: completed successfully (2ms)
+      2026-11-26 13:12:24.850 P00   INFO: new backup label = 20261126-131206F
+      2026-11-26 13:12:25.034 P00   INFO: backup command end: completed successfully (18390ms)
+      2026-11-26 13:12:34.177 P00   INFO: expire command end: completed successfully (9143ms)
+      (40.5 s)
+
+######## Sinistre prepare (scenario 3) : insertion temoin, H notee, DROP TABLE
+H remise au testeur : 2026-11-26 13:12:34.669593+01
+
+######## Scenario 3 : PITR a l'heure H
+[3.1] $ date '+%F %T'
+      2026-11-26 13:13:45
+      (0.0 s)
+[3.2] $ CIBLE='2026-11-26 13:12:34.669593+01'
+[3.3] $ docker compose --profile restau rm -sf pg-restau; docker volume rm -f p6_pgrestau
+       Container p6-pg-restau  Stopping
+       Container p6-pg-restau  Stopped
+      Going to remove p6-pg-restau
+       Container p6-pg-restau  Removing
+       Container p6-pg-restau  Removed
+      p6_pgrestau
+      (1.1 s)
+[3.4] $ docker compose --profile restau run --rm --no-deps -u postgres -e CIBLE="$CIBLE" pg-restau bash -c 'mkdir -p -m 700 "$PGDATA" && pgbackrest --stanza=boutique --repo=2 --type=time --target="$CIBLE" --target-action=promote restore'
+       Volume p6_pgrestau  Created
+      2026-11-26 13:13:48.082 P00   INFO: repo2: restore backup set 20261126-131206F, recovery will start at 2026-11-26 13:12:06
+      2026-11-26 13:13:59.197 P00   INFO: write updated /var/lib/postgresql/18/docker/postgresql.auto.conf
+      2026-11-26 13:13:59.265 P00   INFO: restore global/pg_control (performed last to ensure aborted restores cannot be started)
+      2026-11-26 13:13:59.269 P00   INFO: restore size = 39.2MB, file total = 1636
+      2026-11-26 13:13:59.270 P00   INFO: restore command end: completed successfully (11238ms)
+      (13.0 s)
+[3.5] $ docker compose --profile restau up -d --no-deps pg-restau
+       Container p6-pg-restau  Creating
+       Container p6-pg-restau  Created
+       Container p6-pg-restau  Starting
+       Container p6-pg-restau  Started
+      (1.3 s)
+[3.6] $ docker logs p6-pg-restau 2>&1 | grep -E 'starting point-in-time|recovery stopping|archive recovery complete'
+      2026-11-26 13:14:02.484 CET [32] LOG:  starting point-in-time recovery to 2026-11-26 13:12:34.669593+01
+      2026-11-26 13:14:03.021 CET [32] LOG:  recovery stopping before commit of transaction 1423, time 2026-11-26 13:12:36.930622+01
+      2026-11-26 13:14:03.367 CET [32] LOG:  archive recovery complete
+      (0.1 s)
+[3.6b] $ docker exec -u postgres p6-pg-restau psql -d boutique -Atc "SELECT pg_is_in_recovery()"   (relance toutes les 5 s)
+      f   (0.4 s)
+[3.7] $ docker exec -u postgres p6-pg-restau psql -d boutique -Atc "SELECT count(*) FROM ventes.paiements"
+      600
+      (0.3 s)
+[3.8] $ docker exec -u postgres p6-pg-restau pg_dump -d boutique -t ventes.paiements | docker exec -i -u postgres p6-pg psql -q -d boutique
+      ------------
+      (1 row)
+       setval 
+      --------
+          600
+      (1 row)
+      (0.6 s)
+[3.9] $ docker exec -u postgres p6-pg psql -d boutique -Atc "SELECT 'clients|'||(SELECT count(*) FROM ventes.clients)||'  commandes|'||(SELECT count(*) FROM ventes.commandes)||'  paiements|'||(SELECT count(*) FROM ventes.paiements)"
+      clients|200  commandes|600  paiements|600
+      (0.2 s)
+>>> RTO (decision -> verification finale) : 20.1 s
+[3.10] $ docker compose --profile restau stop pg-restau
+       Container p6-pg-restau  Stopping
+       Container p6-pg-restau  Stopped
+      (0.9 s)

@@ -1,0 +1,53 @@
+
+===== Sauvegarde physique full =====
+2026-11-26 11:13:34.217 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-11-26 11:13:34.501 P00   INFO: backup start archive = 000000010000000000000004, lsn = 0/4000028
+2026-11-26 11:13:34.501 P00   INFO: check archive for prior segment 000000010000000000000003
+2026-11-26 11:13:44.533 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-11-26 11:13:44.550 P00   INFO: backup stop archive = 000000010000000000000004, lsn = 0/4000158
+2026-11-26 11:13:44.561 P00   INFO: check archive for segment(s) 000000010000000000000004:000000010000000000000004
+2026-11-26 11:13:44.692 P00   INFO: new backup label = 20261126-111334F
+2026-11-26 11:13:44.831 P00   INFO: full backup size = 30.9MB, file total = 1301
+2026-11-26 11:13:44.831 P00   INFO: backup command end: completed successfully (10685ms)
+2026-11-26 11:13:44.833 P00   INFO: expire command end: completed successfully (2ms)
+2026-11-26 11:13:45.070 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-11-26 11:13:45.115 P00   INFO: backup start archive = 000000010000000000000005, lsn = 0/5000028
+2026-11-26 11:13:45.115 P00   INFO: check archive for segment 000000010000000000000005
+2026-11-26 11:13:59.541 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-11-26 11:13:59.596 P00   INFO: backup stop archive = 000000010000000000000006, lsn = 0/602F3A0
+2026-11-26 11:13:59.608 P00   INFO: check archive for segment(s) 000000010000000000000005:000000010000000000000006
+2026-11-26 11:13:59.748 P00   INFO: new backup label = 20261126-111345F
+2026-11-26 11:13:59.894 P00   INFO: full backup size = 30.9MB, file total = 1301
+2026-11-26 11:13:59.894 P00   INFO: backup command end: completed successfully (14868ms)
+2026-11-26 11:13:59.906 P00   INFO: expire command end: completed successfully (12ms)
+
+===== Sauvegarde logique chiffree (gpg, cle publique) =====
+gpg: keybox '/tmp/tmp.a7KM0S8Jab/pubring.kbx' created
+`/var/lib/pgbackrest/dumps/boutique_20261126_111333.dump.gpg` -> `s3/dumps/boutique_20261126_111333.dump.gpg`
+`/var/lib/pgbackrest/dumps/boutique_20261126_111333.sha256` -> `s3/dumps/boutique_20261126_111333.sha256`
+┌───────────┬─────────────┬──────────┬──────────────┐
+│ Total     │ Transferred │ Duration │ Speed        │
+│ 24.06 KiB │ 24.06 KiB   │ 00m00s   │ 344.18 KiB/s │
+└───────────┴─────────────┴──────────┴──────────────┘
+-rw-r--r-- 1 postgres postgres 24533 Nov 26 11:14 boutique_20261126_111333.dump.gpg
+-rw-r--r-- 1 postgres postgres   100 Nov 26 11:14 boutique_20261126_111333.sha256
+
+===== Inventaire =====
+stanza: boutique
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (18): 000000010000000000000001/000000010000000000000006
+
+        full backup: 20261126-111334F
+            timestamp start/stop: 2026-11-26 11:13:34+01 / 2026-11-26 11:13:44+01
+            wal start/stop: 000000010000000000000004 / 000000010000000000000004
+            database size: 30.9MB, database backup size: 30.9MB
+            repo1: backup set size: 3.7MB, backup size: 3.7MB
+
+        full backup: 20261126-111345F
+            timestamp start/stop: 2026-11-26 11:13:45+01 / 2026-11-26 11:13:59+01
+            wal start/stop: 000000010000000000000005 / 000000010000000000000006
+            database size: 30.9MB, database backup size: 30.9MB
+            repo2: backup set size: 3.7MB, backup size: 3.7MB

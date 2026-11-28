@@ -1,0 +1,36 @@
+digraph P6 {
+  graph [rankdir=TB, fontname="Helvetica", fontsize=13, nodesep=0.7, ranksep=0.9, pad=0.3, bgcolor="white"];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, fillcolor="#F4F6F8", color="#5A6570"];
+  edge  [fontname="Helvetica", fontsize=10, color="#3A4550"];
+
+  subgraph cluster_prod {
+    label="ZONE PRODUCTION  (réseau « prod »)"; style="dashed"; color="#C0392B"; penwidth=2; fontcolor="#C0392B";
+    pub  [label="Clé publique gpg\n(chiffre, ne déchiffre pas)", shape=note, fillcolor="#FFFFFF"];
+    pg   [label="p6-pg\nPostgreSQL 18 + pgBackRest 2.60\narchivage WAL continu", fillcolor="#E8F1FB"];
+    repo1 [label="repo1 : dépôt local (disque)\nAES-256-CBC + dumps .gpg", shape=cylinder, fillcolor="#FDF2E3"];
+    {rank=same; pub; pg; repo1;}
+    pub -> pg [style=dotted, arrowhead=none];
+    pg -> repo1 [label=" WAL + full/incr"];
+  }
+
+  subgraph cluster_stock {
+    label="SITE DISTANT  (réseau « stockage », identifiants distincts)"; style="dashed"; color="#1E8449"; penwidth=2; fontcolor="#1E8449";
+    b1 [label="bucket pgbackrest = repo2\nverrou COMPLIANCE 7 j\ncompte pgbackrest : Get, Put, DeleteObject\nrefusé : DeleteObjectVersion, rétention, bypass", shape=cylinder, fillcolor="#D5F5E3"];
+    minio [label="p6-minio\nTLS, versionnement,\nverrouillage d'objet", fillcolor="#E9F7EF"];
+    b2 [label="bucket dumps\nverrou COMPLIANCE 7 j\ncompte pgbackrest : PutObject seul", shape=cylinder, fillcolor="#D5F5E3"];
+    {rank=same; b1; minio; b2;}
+    b1 -> minio -> b2 [arrowhead=none, style=dotted];
+  }
+
+  subgraph cluster_adm {
+    label="HORS PRODUCTION  (administration et coffre)"; style="dashed"; color="#7D3C98"; penwidth=2; fontcolor="#7D3C98";
+    admin [label="Poste admin stockage\net restauration (mc root)", fillcolor="#FFFFFF"];
+    coffre [label="Coffre hors ligne\nclé privée gpg + passphrase\nroot MinIO, repo-cipher-pass", shape=folder, fillcolor="#F4ECF7"];
+    {rank=same; coffre; admin;}
+    coffre -> admin [label=" sorti pour restaurer", style=dashed, color="#7D3C98", fontcolor="#7D3C98"];
+  }
+
+  pg -> b1 [label=" HTTPS : WAL + full/incr", color="#1E8449", fontcolor="#1E8449"];
+  pg -> b2 [label=" pg_dump -Fc | gpg AES256", color="#1E8449", fontcolor="#1E8449"];
+  minio -> admin [label=" administration", style=dashed, dir=back];
+}

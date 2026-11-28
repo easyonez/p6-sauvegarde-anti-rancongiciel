@@ -1,0 +1,15 @@
+$ pgbackrest --stanza=boutique stanza-create
+2026-11-26 13:04:23.979 P00   INFO: stanza-create for stanza 'boutique' on repo1
+2026-11-26 13:04:23.980 P00   INFO: stanza 'boutique' already exists on repo1 and is valid
+2026-11-26 13:04:23.980 P00   INFO: stanza-create for stanza 'boutique' on repo2
+2026-11-26 13:04:24.006 P00   INFO: stanza 'boutique' already exists on repo2 and is valid
+2026-11-26 13:04:24.006 P00   INFO: stanza-create command end: completed successfully (48ms)
+
+$ pgbackrest --stanza=boutique check
+2026-11-26 13:04:24.251 P00   INFO: check repo1 configuration (primary)
+2026-11-26 13:04:24.252 P00   INFO: check repo2 configuration (primary)
+2026-11-26 13:04:24.347 P00   INFO: check repo1 archive for WAL (primary)
+2026-11-26 13:04:24.448 P00   INFO: WAL segment 00000010000000000000005E successfully archived to '/var/lib/pgbackrest/archive/boutique/18-1/0000001000000000/00000010000000000000005E-13b618289933b10b4e32cb874d70b75ffe87b5b1.zst' on repo1
+2026-11-26 13:04:24.448 P00   INFO: check repo2 archive for WAL (primary)
+2026-11-26 13:04:24.451 P00   INFO: WAL segment 00000010000000000000005E successfully archived to '/boutique/archive/boutique/18-1/0000001000000000/00000010000000000000005E-13b618289933b10b4e32cb874d70b75ffe87b5b1.zst' on repo2
+2026-11-26 13:04:24.451 P00   INFO: check command end: completed successfully (223ms)

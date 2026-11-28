@@ -1,0 +1,16 @@
+digraph PITR {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.4, ranksep=0.45, pad=0.3, bgcolor="white", label="Test à blanc du 26/11/2026 (heures Europe/Paris, +01:00)", labelloc=b, fontsize=11];
+  node  [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#5A6570"];
+  edge  [fontname="Helvetica", fontsize=10, color="#3A4550", penwidth=1.5];
+
+  base [label="13:12:06\nSauvegarde complète\n20261126-131206F (repo2)", fillcolor="#E8F1FB"];
+  wal  [label="WAL archivés\nen continu\n(archive_timeout 60 s)", fillcolor="#F4F6F8"];
+  ins  [label="Insertion témoin\nconservée", fillcolor="#D5F5E3"];
+  h    [label="H = 13:12:34.669593+01\ncible de restauration", fillcolor="#FFF5CC", penwidth=2];
+  drop [label="13:12:36.93\nDROP TABLE paiements\n(transaction 1423)", fillcolor="#FADBD8"];
+  rest [label="Instance restaurée\n« recovery stopping before\ncommit of transaction 1423 »\npaiements = 600", fillcolor="#D5F5E3"];
+
+  base -> wal -> ins -> h -> drop;
+  h -> rest [style=dashed, label=" restore --type=time\n --target=H\n --target-action=promote", color="#1E8449", fontcolor="#1E8449"];
+  { rank=same; drop; rest; }
+}

@@ -1,0 +1,161 @@
+
+===== Etat : verrouillage et versions =====
+Object locking 'COMPLIANCE' is configured for 7DAYS.
+Name    : admin/pgbackrest/boutique/backup/boutique/backup.info
+Mode    : COMPLIANCE, expiring in 6 days
+version visee : 69edafa9-17f7-428c-8865-9bb8d6991b97
+
+===== A. Attaquant root sur le serveur PostgreSQL (identifiants pgBackRest) =====
+
+$ pg_sauvegarde mc rm --version-id 69edafa9-17f7-428c-8865-9bb8d6991b97 s3/pgbackrest/boutique/backup/boutique/backup.info
+mc: <ERROR> Failed to remove `s3/pgbackrest/boutique/backup/boutique/backup.info`. Access Denied.
+-> code retour 1
+
+$ pg_sauvegarde mc rm --recursive --force --versions s3/pgbackrest/boutique/
+mc: <ERROR> Failed to remove `s3/pgbackrest`. Access Denied.
+-> code retour 1
+
+$ pg_sauvegarde mc retention clear --version-id 69edafa9-17f7-428c-8865-9bb8d6991b97 s3/pgbackrest/boutique/backup/boutique/backup.info
+mc: <ERROR> Remote bucket `s3/pgbackrest/boutique/backup/boutique/backup.info` does not support locking 
+-> code retour 1
+
+$ pg_sauvegarde mc rb --force s3/pgbackrest
+mc: <ERROR> Failed to remove `s3/pgbackrest`. Access Denied.
+-> code retour 1
+
+$ pg_sauvegarde mc cat s3/dumps/boutique_20261126_130443.dump.gpg
+mc: <ERROR> Unable to read from `s3/dumps/boutique_20261126_130443.dump.gpg`. Insufficient permissions to access this path `https://minio:9000/dumps/boutique_20261126_130443.dump.gpg`.
+-> code retour 1
+
+===== B. Administrateur MinIO root (compte vole) : le mode COMPLIANCE refuse aussi =====
+
+$ mc_admin rm --version-id 69edafa9-17f7-428c-8865-9bb8d6991b97 admin/pgbackrest/boutique/backup/boutique/backup.info
+mc: <ERROR> Failed to remove `admin/pgbackrest/boutique/backup/boutique/backup.info`. Object, 'boutique/backup/boutique/backup.info (Version ID=69edafa9-17f7-428c-8865-9bb8d6991b97)' is WORM protected and cannot be overwritten
+-> code retour 1
+
+$ mc_admin rm --recursive --force --versions --bypass admin/pgbackrest/boutique/
+mc: <ERROR> Failed to remove `admin/pgbackrest`. Object is WORM protected and cannot be overwritten
+Removed `admin/pgbackrest/boutique/backup/boutique/backup.info` (versionId=cd30a320-65ee-4338-bdaa-75c92bf673f6).
+mc: <ERROR> Failed to remove `admin` recursively. Object, 'boutique/backup/boutique/20261126-130228F/pg_data/base/4/2603_fsm.zst (Version ID=9d847c53-2e15-4fea-991b-810d92daa5b7)' is WORM protected and cannot be overwritten
+-> code retour 1
+
+$ mc_admin retention set --version-id 69edafa9-17f7-428c-8865-9bb8d6991b97 COMPLIANCE 1d admin/pgbackrest/boutique/backup/boutique/backup.info
+Unable to set object retention on `admin/pgbackrest/boutique/backup/boutique/backup.info`: Object is WORM protected and cannot be overwritten (version-id=69edafa9-17f7-428c-8865-9bb8d6991b97).
+-> code retour 1
+
+$ mc_admin retention clear --version-id 69edafa9-17f7-428c-8865-9bb8d6991b97 admin/pgbackrest/boutique/backup/boutique/backup.info
+Unable to clear object retention on `admin/pgbackrest/boutique/backup/boutique/backup.info`: Object is WORM protected and cannot be overwritten (version-id=69edafa9-17f7-428c-8865-9bb8d6991b97).
+-> code retour 1
+
+$ mc_admin rb --force admin/pgbackrest
+mc: <ERROR> Failed to remove `admin/pgbackrest`. Object is WORM protected and cannot be overwritten.
+-> code retour 1
+
+===== C. Contenu lisible ? (chiffrement cote client) =====
+pgBackRest (aes-256-cbc) :
+0000000   S   a   l   t   e   d   _   _   k   ? 237   r 367 256   [   -
+dump logique (gpg RSA 3072) :
+/dev/stdin: PGP RSA encrypted session key - keyid: B557838B A1ED4745 RSA (Encrypt or Sign) 3072b
+
+===== D. Effacement simple et ecrasement : seule la vue change, les versions restent =====
+
+$ pg_sauvegarde bash -c echo CHIFFRE_PAR_RANCON | mc pipe s3/pgbackrest/boutique/backup/boutique/backup.info
+19 bytes -> `s3/pgbackrest/boutique/backup/boutique/backup.info`
+-> code retour 0
+
+$ pg_sauvegarde mc rm s3/pgbackrest/boutique/backup/boutique/backup.info
+Created delete marker `s3/pgbackrest/boutique/backup/boutique/backup.info` (versionId=3d1d5c63-ad9e-45c2-b922-d3ea1b900dba).
+-> code retour 0
+[2026-11-26 12:07:44 UTC]     0B STANDARD 3d1d5c63-ad9e-45c2-b922-d3ea1b900dba v39 DEL backup.info
+[2026-11-26 12:07:44 UTC]    19B STANDARD 037d8526-d186-4746-8c81-4053be49c829 v38 PUT backup.info
+[2026-11-26 12:04:46 UTC] 3.8KiB STANDARD 69edafa9-17f7-428c-8865-9bb8d6991b97 v37 PUT backup.info
+[2026-11-26 12:02:43 UTC] 3.1KiB STANDARD 80014765-5334-4380-9f6f-2020e6b1ee87 v36 PUT backup.info
+[2026-11-26 12:02:43 UTC] 3.8KiB STANDARD b91822d0-3c8d-48d4-92c7-5da9350f5769 v35 PUT backup.info
+[2026-11-26 11:59:30 UTC] 3.1KiB STANDARD 81db3c02-28a0-4f72-9739-a0f1ef9abd0d v34 PUT backup.info
+[2026-11-26 11:59:30 UTC] 3.8KiB STANDARD 204cf8d6-80b3-4f7d-b169-ee06b3ccef0f v33 PUT backup.info
+[2026-11-26 11:57:10 UTC] 3.1KiB STANDARD 9f7ea406-ff56-4b65-8627-8953cfff5a81 v32 PUT backup.info
+[2026-11-26 11:57:10 UTC] 3.8KiB STANDARD c38137b5-8ce6-4889-b690-b14e94ed56fb v31 PUT backup.info
+[2026-11-26 11:51:15 UTC] 3.1KiB STANDARD 105c9d4e-ce2d-4049-b71c-7bd85a328855 v30 PUT backup.info
+[2026-11-26 11:51:14 UTC] 3.8KiB STANDARD 9c46da41-3402-44ba-9515-1bb7e2d9a23f v29 PUT backup.info
+[2026-11-26 10:47:23 UTC] 3.1KiB STANDARD 30638a8e-00da-4a71-b4a9-1b8b3f897e06 v28 PUT backup.info
+[2026-11-26 10:47:23 UTC] 3.8KiB STANDARD 04820dfd-949f-4d8f-a932-f7b0c2c536db v27 PUT backup.info
+[2026-11-26 10:44:13 UTC] 3.1KiB STANDARD aa326fb3-0f4a-4da6-9de9-a3772b0539c9 v26 PUT backup.info
+[2026-11-26 10:44:13 UTC] 3.8KiB STANDARD 22b7d570-7a57-440a-9e4f-784d09116ef1 v25 PUT backup.info
+[2026-11-26 10:41:12 UTC] 3.1KiB STANDARD c3e71905-15b0-4f2a-99e5-232757e13339 v24 PUT backup.info
+[2026-11-26 10:41:12 UTC] 6.1KiB STANDARD e7ff2e6f-ee38-47ca-8eb2-d60fdd5184b1 v23 PUT backup.info
+[2026-11-26 10:38:37 UTC] 5.4KiB STANDARD 92a4733b-8185-4132-9e91-97726c1bb37d v22 PUT backup.info
+[2026-11-26 10:38:37 UTC] 6.1KiB STANDARD d6107877-598c-4984-8873-e8367fc10e7e v21 PUT backup.info
+[2026-11-26 10:36:26 UTC] 5.4KiB STANDARD 5a3f8b56-5951-4e52-a237-8d4657230421 v20 PUT backup.info
+[2026-11-26 10:36:26 UTC] 6.1KiB STANDARD 6776d80e-b15c-4489-9098-b6121aaae2b2 v19 PUT backup.info
+[2026-11-26 10:33:26 UTC] 5.4KiB STANDARD 1cd1bff7-85cc-4f50-8018-d35b2be0bc76 v18 PUT backup.info
+[2026-11-26 10:33:26 UTC] 6.7KiB STANDARD f11526ae-9676-4d30-8c23-7c2689c1836c v17 PUT backup.info
+[2026-11-26 10:31:06 UTC] 4.1KiB STANDARD 401f2f41-745c-4718-99a4-2da88ed2ce4b v16 PUT backup.info
+[2026-11-26 10:31:04 UTC]    19B STANDARD 228e60bc-a396-425e-adf5-b0c9c5413ac2 v15 PUT backup.info
+[2026-11-26 10:29:52 UTC] 4.1KiB STANDARD dc771523-aa4d-4e31-a0ce-8a7367bb9613 v14 PUT backup.info
+[2026-11-26 10:28:20 UTC] 3.3KiB STANDARD a86510d2-be45-4891-b798-99d263ae2df6 v13 PUT backup.info
+[2026-11-26 10:28:20 UTC] 4.6KiB STANDARD 215140e9-6f73-4572-91c6-fcd12c84a44d v12 PUT backup.info
+[2026-11-26 10:26:23 UTC] 3.1KiB STANDARD 1c780a42-24b5-4f36-8632-34119a53337f v11 PUT backup.info
+[2026-11-26 10:26:23 UTC] 3.7KiB STANDARD 8dddba8d-f9f6-4509-96b7-2f3b8de5c9fa v10 PUT backup.info
+[2026-11-26 10:23:46 UTC] 3.1KiB STANDARD 93608bc1-b7ac-47f9-ab2d-de89f3fbaa25 v9 PUT backup.info
+[2026-11-26 10:20:49 UTC] 2.4KiB STANDARD 6e66cfeb-893e-43d6-a6d0-b2bfff7956cc v8 PUT backup.info
+[2026-11-26 10:18:47 UTC] 1.8KiB STANDARD bd683268-7e3a-4c02-b1ae-374d0d46ec30 v7 PUT backup.info
+[2026-11-26 10:15:18 UTC] 1.1KiB STANDARD 3c6c35a3-b19d-4315-b2cc-0c5f83daf21b v6 PUT backup.info
+[2026-11-26 10:15:16 UTC]    19B STANDARD 84126fe8-da76-4625-8139-7179d35e05fc v5 PUT backup.info
+[2026-11-26 10:14:50 UTC] 1.1KiB STANDARD fde60a09-674a-4eb3-8ffe-312dad47b6a0 v4 PUT backup.info
+[2026-11-26 10:14:29 UTC]    19B STANDARD 28ed407f-d0fd-4d31-a0e2-6b6637068313 v3 PUT backup.info
+[2026-11-26 10:13:59 UTC] 1.1KiB STANDARD 303f78b8-6ece-4565-ad39-dcdc5b57de38 v2 PUT backup.info
+[2026-11-26 10:13:26 UTC]   480B STANDARD f1d74ee5-7b26-4fb6-bb0a-c1829bdbd7a3 v1 PUT backup.info
+Retour a la version d'origine :
+`admin/pgbackrest/boutique/backup/boutique/backup.info` -> `admin/pgbackrest/boutique/backup/boutique/backup.info`
+┌──────────┬─────────────┬──────────┬─────────────┐
+│ Total    │ Transferred │ Duration │ Speed       │
+│ 3.83 KiB │ 3.83 KiB    │ 00m00s   │ 94.75 KiB/s │
+└──────────┴─────────────┴──────────┴─────────────┘
+[2026-11-26 12:07:46 UTC] 3.8KiB STANDARD e54079b4-ae5d-4b5f-ad4c-17acb5934337 v40 PUT backup.info
+[2026-11-26 12:07:44 UTC]     0B STANDARD 3d1d5c63-ad9e-45c2-b922-d3ea1b900dba v39 DEL backup.info
+[2026-11-26 12:07:44 UTC]    19B STANDARD 037d8526-d186-4746-8c81-4053be49c829 v38 PUT backup.info
+[2026-11-26 12:04:46 UTC] 3.8KiB STANDARD 69edafa9-17f7-428c-8865-9bb8d6991b97 v37 PUT backup.info
+[2026-11-26 12:02:43 UTC] 3.1KiB STANDARD 80014765-5334-4380-9f6f-2020e6b1ee87 v36 PUT backup.info
+[2026-11-26 12:02:43 UTC] 3.8KiB STANDARD b91822d0-3c8d-48d4-92c7-5da9350f5769 v35 PUT backup.info
+[2026-11-26 11:59:30 UTC] 3.1KiB STANDARD 81db3c02-28a0-4f72-9739-a0f1ef9abd0d v34 PUT backup.info
+[2026-11-26 11:59:30 UTC] 3.8KiB STANDARD 204cf8d6-80b3-4f7d-b169-ee06b3ccef0f v33 PUT backup.info
+[2026-11-26 11:57:10 UTC] 3.1KiB STANDARD 9f7ea406-ff56-4b65-8627-8953cfff5a81 v32 PUT backup.info
+[2026-11-26 11:57:10 UTC] 3.8KiB STANDARD c38137b5-8ce6-4889-b690-b14e94ed56fb v31 PUT backup.info
+[2026-11-26 11:51:15 UTC] 3.1KiB STANDARD 105c9d4e-ce2d-4049-b71c-7bd85a328855 v30 PUT backup.info
+[2026-11-26 11:51:14 UTC] 3.8KiB STANDARD 9c46da41-3402-44ba-9515-1bb7e2d9a23f v29 PUT backup.info
+[2026-11-26 10:47:23 UTC] 3.1KiB STANDARD 30638a8e-00da-4a71-b4a9-1b8b3f897e06 v28 PUT backup.info
+[2026-11-26 10:47:23 UTC] 3.8KiB STANDARD 04820dfd-949f-4d8f-a932-f7b0c2c536db v27 PUT backup.info
+[2026-11-26 10:44:13 UTC] 3.1KiB STANDARD aa326fb3-0f4a-4da6-9de9-a3772b0539c9 v26 PUT backup.info
+[2026-11-26 10:44:13 UTC] 3.8KiB STANDARD 22b7d570-7a57-440a-9e4f-784d09116ef1 v25 PUT backup.info
+[2026-11-26 10:41:12 UTC] 3.1KiB STANDARD c3e71905-15b0-4f2a-99e5-232757e13339 v24 PUT backup.info
+[2026-11-26 10:41:12 UTC] 6.1KiB STANDARD e7ff2e6f-ee38-47ca-8eb2-d60fdd5184b1 v23 PUT backup.info
+[2026-11-26 10:38:37 UTC] 5.4KiB STANDARD 92a4733b-8185-4132-9e91-97726c1bb37d v22 PUT backup.info
+[2026-11-26 10:38:37 UTC] 6.1KiB STANDARD d6107877-598c-4984-8873-e8367fc10e7e v21 PUT backup.info
+[2026-11-26 10:36:26 UTC] 5.4KiB STANDARD 5a3f8b56-5951-4e52-a237-8d4657230421 v20 PUT backup.info
+[2026-11-26 10:36:26 UTC] 6.1KiB STANDARD 6776d80e-b15c-4489-9098-b6121aaae2b2 v19 PUT backup.info
+[2026-11-26 10:33:26 UTC] 5.4KiB STANDARD 1cd1bff7-85cc-4f50-8018-d35b2be0bc76 v18 PUT backup.info
+[2026-11-26 10:33:26 UTC] 6.7KiB STANDARD f11526ae-9676-4d30-8c23-7c2689c1836c v17 PUT backup.info
+[2026-11-26 10:31:06 UTC] 4.1KiB STANDARD 401f2f41-745c-4718-99a4-2da88ed2ce4b v16 PUT backup.info
+[2026-11-26 10:31:04 UTC]    19B STANDARD 228e60bc-a396-425e-adf5-b0c9c5413ac2 v15 PUT backup.info
+[2026-11-26 10:29:52 UTC] 4.1KiB STANDARD dc771523-aa4d-4e31-a0ce-8a7367bb9613 v14 PUT backup.info
+[2026-11-26 10:28:20 UTC] 3.3KiB STANDARD a86510d2-be45-4891-b798-99d263ae2df6 v13 PUT backup.info
+[2026-11-26 10:28:20 UTC] 4.6KiB STANDARD 215140e9-6f73-4572-91c6-fcd12c84a44d v12 PUT backup.info
+[2026-11-26 10:26:23 UTC] 3.1KiB STANDARD 1c780a42-24b5-4f36-8632-34119a53337f v11 PUT backup.info
+[2026-11-26 10:26:23 UTC] 3.7KiB STANDARD 8dddba8d-f9f6-4509-96b7-2f3b8de5c9fa v10 PUT backup.info
+[2026-11-26 10:23:46 UTC] 3.1KiB STANDARD 93608bc1-b7ac-47f9-ab2d-de89f3fbaa25 v9 PUT backup.info
+[2026-11-26 10:20:49 UTC] 2.4KiB STANDARD 6e66cfeb-893e-43d6-a6d0-b2bfff7956cc v8 PUT backup.info
+[2026-11-26 10:18:47 UTC] 1.8KiB STANDARD bd683268-7e3a-4c02-b1ae-374d0d46ec30 v7 PUT backup.info
+[2026-11-26 10:15:18 UTC] 1.1KiB STANDARD 3c6c35a3-b19d-4315-b2cc-0c5f83daf21b v6 PUT backup.info
+[2026-11-26 10:15:16 UTC]    19B STANDARD 84126fe8-da76-4625-8139-7179d35e05fc v5 PUT backup.info
+[2026-11-26 10:14:50 UTC] 1.1KiB STANDARD fde60a09-674a-4eb3-8ffe-312dad47b6a0 v4 PUT backup.info
+[2026-11-26 10:14:29 UTC]    19B STANDARD 28ed407f-d0fd-4d31-a0e2-6b6637068313 v3 PUT backup.info
+[2026-11-26 10:13:59 UTC] 1.1KiB STANDARD 303f78b8-6ece-4565-ad39-dcdc5b57de38 v2 PUT backup.info
+[2026-11-26 10:13:26 UTC]   480B STANDARD f1d74ee5-7b26-4fb6-bb0a-c1829bdbd7a3 v1 PUT backup.info
+stanza: boutique
+    status: ok
+
+===== E. Le verrouillage ne s'active qu'a la creation du bucket =====
+
+$ mc_admin retention set --default COMPLIANCE 7d admin/test-sans-verrou
+mc: <ERROR> Unable to apply bucket lock configuration. Object Lock configuration cannot be enabled on existing buckets.
+-> code retour 1

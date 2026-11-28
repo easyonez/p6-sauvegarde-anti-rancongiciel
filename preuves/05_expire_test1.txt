@@ -1,0 +1,17 @@
+$ pgbackrest --stanza=boutique --repo=2 info  (avant)
+        full backup: 20261126-111833F
+        full backup: 20261126-112038F
+        full backup: 20261126-112317F
+        full backup: 20261126-112611F
+
+$ pgbackrest --stanza=boutique --repo=2 --type=incr backup   (compte sauvegarde sans droit de suppression, retention-full=4)
+2026-11-26 11:27:44.713 P00   INFO: new backup label = 20261126-112611F_20261126-112742I
+2026-11-26 11:27:44.806 P00  ERROR: [039]: HTTP request failed with 403 (Forbidden):
+2026-11-26 11:27:44.806 P00   INFO: backup command end: aborted with exception [039]
+-> code retour 
+
+$ pgbackrest --stanza=boutique --repo=2 info  (apres)
+        full backup: 20261126-111833F
+        full backup: 20261126-112038F
+        full backup: 20261126-112317F
+        full backup: 20261126-112611F

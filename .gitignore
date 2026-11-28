@@ -1,0 +1,9 @@
+.env
+coffre/
+pki/
+gpg/
+livrables/
+audit/
+captures/REGISTRE_CAPTURES.md
+*.tar.gz
+~$*

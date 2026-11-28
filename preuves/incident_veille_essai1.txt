@@ -1,0 +1,21 @@
+
+===== 0. Configuration : archive_timeout=60, restauration depuis repo1 =====
+archive_timeout = 1min
+comptages avant sinistre clients/commandes/paiements : 200/600/600
+
+===== 1. Activite : un battement par seconde pendant 72 s =====
+
+===== 2. Sinistre =====
+heure de l'incident (dernier battement valide) : FailedPrecondition: container 204f6cd63ee0c3a0c59430879bd6872814729e339f411d4ffc9c3d8c82bb4f6b init process is not running: failed precondition
+PGDATA detruit, depot local intact
+
+===== 3. Decision de restaurer : chronometre demarre =====
+2026-11-26 12:48:28.417 P00   INFO: repo1: restore backup set 20261126-114633F, recovery will start at 2026-11-26 11:46:33
+2026-11-26 12:48:56.927 P00   INFO: restore command end: completed successfully (28550ms)
+premiere requete reussie, comptages apres : 200/600/600
+dernier battement restaure : 399 2026-11-26 11:37:25.504767+01
+
+===== 4. Mesures =====
+ERROR:  invalid input syntax for type timestamp with time zone: "container 204f6cd63ee0c3a0c59430879bd6872814729e339f411d4ffc9c3d8c82bb4f6b init process is not running: failed precondition"
+LINE 1: SELECT round(extract(epoch FROM 'container 204f6cd63ee0c3a0c...
+                                        ^

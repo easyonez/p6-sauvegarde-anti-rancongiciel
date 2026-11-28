@@ -1,0 +1,20 @@
+$ pgbackrest --stanza=boutique --repo=1 verify
+2026-11-26 13:04:50.705 P00   INFO: verify command end: completed successfully (1775ms)
+
+$ pgbackrest --stanza=boutique --repo=2 verify
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-111345F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-111833F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-112038F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-112317F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-112611F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-112611F_20261126-112742I' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-112611F_20261126-112819I' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-112611F_20261126-112950I' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-113312F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-113553F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-113824F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-114040F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-114401F' found in the repository but not in backup.info
+2026-11-26 13:04:50.946 P00   WARN: backup '20261126-114704F' found in the repository but not in backup.info
+2026-11-26 13:05:06.339 P00   INFO: verify command end: completed successfully (15428ms)
+

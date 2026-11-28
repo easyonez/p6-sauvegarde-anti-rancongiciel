@@ -1,0 +1,109 @@
+
+===== Sauvegarde physique incr =====
+2026-11-26 13:04:43.626 P00   INFO: last backup label = 20261126-130220F, version = 2.60.1
+2026-11-26 13:04:43.626 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-11-26 13:04:43.763 P00   INFO: backup start archive = 000000100000000000000060, lsn = 0/60000028
+2026-11-26 13:04:43.763 P00   INFO: check archive for prior segment 00000010000000000000005F
+2026-11-26 13:04:44.368 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-11-26 13:04:44.403 P00   INFO: backup stop archive = 000000100000000000000060, lsn = 0/60000120
+2026-11-26 13:04:44.415 P00   INFO: check archive for segment(s) 000000100000000000000060:000000100000000000000060
+2026-11-26 13:04:44.547 P00   INFO: new backup label = 20261126-130220F_20261126-130443I
+2026-11-26 13:04:44.645 P00   INFO: incr backup size = 2.2MB, file total = 1636
+2026-11-26 13:04:44.645 P00   INFO: backup command end: completed successfully (1074ms)
+2026-11-26 13:04:44.647 P00   INFO: repo1: 18-1 no archive to remove
+2026-11-26 13:04:44.647 P00   INFO: expire command end: completed successfully (2ms)
+2026-11-26 13:04:44.899 P00   INFO: last backup label = 20261126-130228F, version = 2.60.1
+2026-11-26 13:04:44.899 P00   INFO: execute backup start: backup begins after the requested immediate checkpoint completes
+2026-11-26 13:04:44.977 P00   INFO: backup start archive = 000000100000000000000061, lsn = 0/61000028
+2026-11-26 13:04:44.977 P00   INFO: check archive for segment 000000100000000000000061
+2026-11-26 13:04:46.570 P00   INFO: execute backup stop and wait for all WAL segments to archive
+2026-11-26 13:04:46.584 P00   INFO: backup stop archive = 000000100000000000000062, lsn = 0/62000050
+2026-11-26 13:04:46.600 P00   INFO: check archive for segment(s) 000000100000000000000061:000000100000000000000062
+2026-11-26 13:04:46.772 P00   INFO: new backup label = 20261126-130228F_20261126-130444I
+2026-11-26 13:04:46.904 P00   INFO: incr backup size = 2.2MB, file total = 1636
+2026-11-26 13:04:46.904 P00   INFO: backup command end: completed successfully (2088ms)
+2026-11-26 13:04:46.932 P00   INFO: repo2: remove expired backup 20261126-114704F
+2026-11-26 13:04:47.017 P00   INFO: repo2: remove expired backup 20261126-114401F
+2026-11-26 13:04:47.110 P00   INFO: repo2: remove expired backup 20261126-114040F
+2026-11-26 13:04:47.194 P00   INFO: repo2: remove expired backup 20261126-113824F
+2026-11-26 13:04:47.270 P00   INFO: repo2: remove expired backup 20261126-113553F
+2026-11-26 13:04:47.370 P00   INFO: repo2: remove expired backup 20261126-113312F
+2026-11-26 13:04:47.463 P00   INFO: repo2: remove expired backup 20261126-112611F_20261126-112950I
+2026-11-26 13:04:47.466 P00   INFO: repo2: remove expired backup 20261126-112611F_20261126-112819I
+2026-11-26 13:04:47.468 P00   INFO: repo2: remove expired backup 20261126-112611F_20261126-112742I
+2026-11-26 13:04:47.471 P00   INFO: repo2: remove expired backup 20261126-112611F
+2026-11-26 13:04:47.542 P00   INFO: repo2: remove expired backup 20261126-112317F
+2026-11-26 13:04:47.646 P00   INFO: repo2: remove expired backup 20261126-112038F
+2026-11-26 13:04:47.735 P00   INFO: repo2: remove expired backup 20261126-111833F
+2026-11-26 13:04:47.834 P00   INFO: repo2: remove expired backup 20261126-111345F
+2026-11-26 13:04:47.939 P00   INFO: repo2: 18-1 remove archive, start = 0000000100000000, stop = 0000000B00000000
+2026-11-26 13:04:47.946 P00   INFO: expire command end: completed successfully (1042ms)
+
+===== Sauvegarde logique chiffree (gpg, cle publique) =====
+gpg: keybox '/tmp/tmp.OFZebJoboe/pubring.kbx' created
+`/var/lib/pgbackrest/dumps/boutique_20261126_130443.dump.gpg` -> `s3/dumps/boutique_20261126_130443.dump.gpg`
+`/var/lib/pgbackrest/dumps/boutique_20261126_130443.sha256` -> `s3/dumps/boutique_20261126_130443.sha256`
+┌───────────┬─────────────┬──────────┬──────────────┐
+│ Total     │ Transferred │ Duration │ Speed        │
+│ 29.07 KiB │ 29.07 KiB   │ 00m00s   │ 450.14 KiB/s │
+└───────────┴─────────────┴──────────┴──────────────┘
+-rw-r--r-- 1 postgres postgres 29671 Nov 26 13:04 boutique_20261126_130443.dump.gpg
+-rw-r--r-- 1 postgres postgres   100 Nov 26 13:04 boutique_20261126_130443.sha256
+
+===== Inventaire =====
+stanza: boutique
+    status: ok
+    cipher: aes-256-cbc
+
+    db (current)
+        wal archive min/max (18): 0000000D0000000000000044/000000100000000000000062
+
+        full backup: 20261126-125056F
+            timestamp start/stop: 2026-11-26 12:50:56+01 / 2026-11-26 12:51:14+01
+            wal start/stop: 0000000D0000000000000044 / 0000000D0000000000000045
+            database size: 39.1MB, database backup size: 39.1MB
+            repo2: backup set size: 4.7MB, backup size: 4.7MB
+
+        full backup: 20261126-125653F
+            timestamp start/stop: 2026-11-26 12:56:53+01 / 2026-11-26 12:57:10+01
+            wal start/stop: 0000000E000000000000004D / 0000000E000000000000004E
+            database size: 39.2MB, database backup size: 39.2MB
+            repo2: backup set size: 4.7MB, backup size: 4.7MB
+
+        full backup: 20261126-125908F
+            timestamp start/stop: 2026-11-26 12:59:08+01 / 2026-11-26 12:59:16+01
+            wal start/stop: 0000000F0000000000000051 / 0000000F0000000000000051
+            database size: 39.2MB, database backup size: 39.2MB
+            repo1: backup set size: 4.7MB, backup size: 4.7MB
+
+        full backup: 20261126-125916F
+            timestamp start/stop: 2026-11-26 12:59:16+01 / 2026-11-26 12:59:30+01
+            wal start/stop: 0000000F0000000000000052 / 0000000F0000000000000053
+            database size: 39.2MB, database backup size: 39.2MB
+            repo2: backup set size: 4.7MB, backup size: 4.7MB
+
+        full backup: 20261126-130220F
+            timestamp start/stop: 2026-11-26 13:02:20+01 / 2026-11-26 13:02:27+01
+            wal start/stop: 000000100000000000000057 / 000000100000000000000057
+            database size: 39.2MB, database backup size: 39.2MB
+            repo1: backup set size: 4.7MB, backup size: 4.7MB
+
+        full backup: 20261126-130228F
+            timestamp start/stop: 2026-11-26 13:02:28+01 / 2026-11-26 13:02:43+01
+            wal start/stop: 000000100000000000000058 / 000000100000000000000059
+            database size: 39.2MB, database backup size: 39.2MB
+            repo2: backup set size: 4.7MB, backup size: 4.7MB
+
+        incr backup: 20261126-130220F_20261126-130443I
+            timestamp start/stop: 2026-11-26 13:04:43+01 / 2026-11-26 13:04:44+01
+            wal start/stop: 000000100000000000000060 / 000000100000000000000060
+            database size: 39.2MB, database backup size: 2.2MB
+            repo1: backup set size: 4.7MB, backup size: 274.9KB
+            backup reference total: 1 full
+
+        incr backup: 20261126-130228F_20261126-130444I
+            timestamp start/stop: 2026-11-26 13:04:44+01 / 2026-11-26 13:04:46+01
+            wal start/stop: 000000100000000000000061 / 000000100000000000000062
+            database size: 39.2MB, database backup size: 2.2MB
+            repo2: backup set size: 4.7MB, backup size: 274.9KB
+            backup reference total: 1 full

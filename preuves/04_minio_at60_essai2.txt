@@ -1,0 +1,25 @@
+
+===== 0. Configuration : archive_timeout=60, restauration depuis repo2 =====
+archive_timeout = 1min
+comptages avant sinistre clients/commandes/paiements : 200/600/600
+
+===== 1. Activite : un battement par seconde pendant 90 s =====
+
+===== 2. Sinistre =====
+heure de l'incident (dernier battement valide) : 369 2026-11-26 11:35:10.005267+01
+rancongiciel : PGDATA et depot local detruits
+
+===== 3. Decision de restaurer : chronometre demarre =====
+2026-11-26 11:35:12.798 P00   INFO: repo2: restore backup set 20261126-113312F, recovery will start at 2026-11-26 11:33:12
+2026-11-26 11:35:30.898 P00   INFO: restore command end: completed successfully (18151ms)
+premiere requete reussie, comptages apres : 200/600/600
+dernier battement restaure : 336 2026-11-26 11:34:27.350118+01
+
+===== 4. Mesures =====
+RPO mesure : 42.7 s (33 battements perdus)
+RTO mesure : 24.2 s
+
+===== 5. Retour a la normale : stanza verifiee, nouvelle sauvegarde complete =====
+2026-11-26 11:35:36.685 P00   INFO: stanza-create command end: completed successfully (130ms)
+2026-11-26 11:35:53.447 P00   INFO: new backup label = 20261126-113536F
+2026-11-26 11:36:26.327 P00   INFO: new backup label = 20261126-113553F
